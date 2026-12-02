@@ -652,8 +652,6 @@ export async function getCaptionTrackDetails(
   interface CaptionDataClipTrackItem {
     getStartTime(): Promise<TickTime>;
     getEndTime(): Promise<TickTime>;
-    getInPoint(): Promise<TickTime>;
-    getOutPoint(): Promise<TickTime>;
     getDuration(): Promise<TickTime>;
   }
 
@@ -670,15 +668,11 @@ export async function getCaptionTrackDetails(
     const [trackItem] = trackItems;
     const startTime = await trackItem.getStartTime();
     const endTime = await trackItem.getEndTime();
-    const inPoint = await trackItem.getInPoint();
-    const outPoint = await trackItem.getOutPoint();
     const duration = await trackItem.getDuration();
 
     log("Details of the first found track item:");
     log(`- Start time: ${startTime.seconds}s`);
     log(`- End time: ${endTime.seconds}s`);
-    log(`- In Point: ${inPoint.seconds}s`);
-    log(`- Out Point: ${outPoint.seconds}s`);
     log(`- Duration: ${duration.seconds}s`);
   }
 }
