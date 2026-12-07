@@ -70,7 +70,7 @@
       margin-bottom: 1em;
     }
 
-    #project-items, #workspaces {
+    #export-area, #project-items, #workspaces {
       margin: 0;
       height: 20px;
       width: 50%;
@@ -235,6 +235,15 @@
         />
         <sp-button id="componentparam-getinterpolationatkeyframe">Get Interpolation at Keyframe</sp-button>
         <sp-button id="effectpresets-createfile">Create Effect Presets File</sp-button>
+
+        <h4>Encoder Manager</h4>
+        <sp-button id="encodermanager-exportsequencewitharea">Export Sequence Area</sp-button>
+        <select id="export-area">
+          <option disabled selected value="">Select an Export Area</option>
+          <option value="0">In To Out</option>
+          <option value="1">Full</option>
+          <option value="2">Work Area</option>
+        </select>
 
         <h4>Keyframe</h4>
         <sp-button id="keyframe-set-mogrttext-details">Set MogrtText Details</sp-button>

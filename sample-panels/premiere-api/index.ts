@@ -44,6 +44,8 @@ import {
 import {
   encodeFile,
   encodeFirstSelectedProjectItem,
+  ExportArea,
+  exportSequenceWithArea,
   launchEncoder,
   startBatchEncode,
   toggleEmbeddedXMP,
@@ -527,6 +529,71 @@ async function createEffectPresetFileClicked() {
     log(`Successfully created effect preset file at "${outputPath}"`);
   } else {
     log("Failed to create effect preset");
+  }
+}
+
+// EncoderManager
+
+async function exportSequenceWithAreaClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log(`Failed to get project`, "red");
+    return;
+  }
+
+  const sequence = await project.getActiveSequence();
+  if (!sequence) {
+    log(`Failed to get active sequence`, "red");
+    return;
+  }
+
+  const selected = (document.getElementById("export-area") as HTMLSelectElement)?.value;
+  if (!selected) {
+    log("Please select an export area option from the dropdown", "red");
+    return;
+  }
+  const exportArea = Number.parseInt(selected);
+  if (![ExportArea.FULL, ExportArea.IN_TO_OUT, ExportArea.WORK_AREA].includes(exportArea)) {
+    log("The specified work area is not a valid option", "red");
+    return;
+  }
+
+  log("Please select output directory for the encoded file");
+  // @ts-expect-error - uxp.storage.localFileSystem is not typed correctly
+  const outputFolder = await uxp.storage.localFileSystem.getFolder();
+  if (!outputFolder?.nativePath) {
+    throw new Error("Selection of output folder failed. Please try again");
+  }
+
+  log("Please select preset file for the encoded file");
+  let presetPath;
+  // @ts-expect-error - uxp.storage.localFileSystem is not typed correctly
+  const presetFile = await uxp.storage.localFileSystem.getFileForOpening({
+    types: ["epr"],
+  });
+  if (presetFile?.isFile && presetFile.nativePath) {
+    presetPath = presetFile.nativePath;
+  } else {
+    throw new Error("Selection of preset file failed. Please try again");
+  }
+
+  try {
+    // @ts-expect-error - UXP's declaration requires `args: string[]` rather than `...args: string[]`
+    const outputFile = path.join(outputFolder.nativePath, "output");
+    const success = await exportSequenceWithArea(
+      sequence,
+      exportArea,
+      outputFile,
+      presetPath,
+    );
+
+    if (success) {
+      log(`Successfully exported the sequence at "${outputFile}.mpg"`);
+    } else {
+      log("Failed to export the sequence");
+    }
+  } catch (err) {
+    log(`Failed to export the sequence: ${err}`, "red");
   }
 }
 
@@ -3345,6 +3412,7 @@ window.addEventListener("load", async () => {
   registerClick("component-createsetinstancenameaction", setComponentInstanceNameClicked);
   registerClick("componentparam-getinterpolationatkeyframe", getComponentParamInterpolationModeClicked);
   registerClick("effectpresets-createfile", createEffectPresetFileClicked);
+  registerClick("encodermanager-exportsequencewitharea", exportSequenceWithAreaClicked);
   registerClick("keyframe-set-mogrttext-details", setMogrtTextParamDetailsClicked);
   registerClick("pluginsupport-setsdkeventmessage", setSdkEventMessageClicked);
   registerClick("project-getopenprojects", printOpenProjectDetailsClicked);
