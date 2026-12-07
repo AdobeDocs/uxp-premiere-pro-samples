@@ -270,6 +270,7 @@ export async function removeEffects(project: Project, sequence: Sequence): Promi
  * @param project
  * @param sequence
  * @returns
+ * @since 27.1
  */
 export async function getComponentInstanceName(
   _project: Project,
@@ -305,6 +306,7 @@ export async function getComponentInstanceName(
  * @param sequence
  * @param name
  * @returns true if the update is successful
+ * @since 27.1
  */
 export async function setComponentInstanceName(
   project: Project,
