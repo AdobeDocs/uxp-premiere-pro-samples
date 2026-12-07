@@ -134,9 +134,12 @@ import {
   changeMediaFilePath,
   checkIfSelectedProjectItemsAreStills,
   clearInOutPoint,
+  createAdjustmentLayer,
   createBin,
+  createColorMatte,
   createSmartBin,
   createSubClips,
+  createTransparentVideo,
   detachProxiesFromClipProjectItems,
   getFirstProjectItemColorLabel,
   getFirstProjectItemId,
@@ -693,6 +696,51 @@ async function printSelectedVideoFrameRectClicked() {
   }
 
   await printSelectedVideoFrameRect(project);
+}
+
+async function createAdjustmentLayerClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log(`Failed to get project`, "red");
+    return;
+  }
+
+  const result = createAdjustmentLayer(project);
+  if (result) {
+    log("Successfully created a new adjustment layer project item", "green");
+  } else {
+    log("Failed to create an adjustment layer project item", "red");
+  }
+}
+
+async function createColorMatteClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log(`Failed to get project`, "red");
+    return;
+  }
+
+  const result = createColorMatte(project);
+  if (result) {
+    log("Successfully created a new color matte project item", "green");
+  } else {
+    log("Failed to create a color matte project item", "red");
+  }
+}
+
+async function createTransparentVideoClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log(`Failed to get project`, "red");
+    return;
+  }
+
+  const result = createTransparentVideo(project);
+  if (result) {
+    log("Successfully created a new transparent video project item", "green");
+  } else {
+    log("Failed to create a transparent video project item", "red");
+  }
 }
 
 // Sequence
@@ -3421,6 +3469,9 @@ window.addEventListener("load", async () => {
   registerClick("projectpanel-getvideoframerect", printSelectedVideoFrameRectClicked);
   registerClick("projectpanel-isstill", checkClipIsStillClicked);
   registerClick("projectpanel-createdetachproxyaction", createDetachProxyActionClicked);
+  registerClick("projectactions-createadjustmentlayer", createAdjustmentLayerClicked);
+  registerClick("projectactions-createcolormatte", createColorMatteClicked);
+  registerClick("projectactions-createtransparentvideo", createTransparentVideoClicked);
   registerClick("track-getlockstate", getTrackLockStateClicked);
   registerClick("track-setlockstate", setTrackLockStateClicked);
   registerClick("sequence-gettrackitems-captiontrackitems", getCaptionTrackDetailsClicked);
