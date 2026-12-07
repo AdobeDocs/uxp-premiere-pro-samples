@@ -12,7 +12,12 @@
  * written permission of Adobe.
  **************************************************************************/
 
-import type { premierepro, Project, ProjectItem } from "@adobe/premierepro";
+import type {
+  premierepro,
+  Project,
+  ProjectItem,
+  Sequence,
+} from "@adobe/premierepro";
 
 import { getSelectedProjectItems } from "./projectPanel.js";
 import { log } from "./utils";
@@ -130,5 +135,46 @@ export async function startBatchEncode(): Promise<boolean> {
   } catch (e) {
     log(`Error: ${e}`, "red");
     return false;
+  }
+}
+
+/**
+ * Declared inline for now until its added in @adobe/premierepro types
+ */
+export enum ExportArea {
+  IN_TO_OUT,
+  FULL,
+  WORK_AREA,
+}
+
+/**
+ *
+ * @param sequence
+ * @param exportArea
+ * @returns
+ * @since 27.1
+ */
+export async function exportSequenceWithArea(
+  sequence: Sequence,
+  exportArea: ExportArea,
+  outputFile: string,
+  presetFile: string,
+): Promise<boolean> {
+  try {
+    const manager = ppro.EncoderManager.getManager();
+
+    // @ts-expect-error - exportSequenceWithArea is not typed yet
+    return manager.exportSequenceWithArea(
+      sequence,
+      ppro.Constants.ExportType.IMMEDIATELY, // exportType
+      {
+        exportArea,
+        outputFile,
+        presetFile,
+      },
+    );
+  } catch (err) {
+    log(`Failed to export sequence with area ${exportArea}: ${err}`);
+    throw err;
   }
 }
