@@ -279,11 +279,13 @@ export async function getInterpolation(_project: Project, sequence: Sequence) {
   const component = componentChain.getComponentAtIndex(1);
   const count = component.getParamCount();
 
+  let found = false;
   for (let i = 0; i < count; i += 1) {
     const param = component.getParam(i);
     if (!param.isTimeVarying()) {
       continue;
     }
+    found = true;
 
     // Just print the interpolation mode for the first time
     const [time] = param.getKeyframeListAsTickTimes();
@@ -294,7 +296,11 @@ export async function getInterpolation(_project: Project, sequence: Sequence) {
     log(`ComponentParam "${param.displayName}" has interpolation mode "${INTERPOLATION_MODE_MAP[interpolationMode]}" at time ${time.seconds} seconds`);
   }
 
-  return true;
+  if (!found) {
+    log("None of the components of the selected clip were time varying")
+  }
+
+  return found;
 }
 
 // Loop through and find all MoGRT-based Components using the component's

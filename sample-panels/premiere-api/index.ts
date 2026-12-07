@@ -3538,6 +3538,7 @@ window.addEventListener("load", async () => {
   registerClick("projectactions-createadjustmentlayer", createAdjustmentLayerClicked);
   registerClick("projectactions-createcolormatte", createColorMatteClicked);
   registerClick("projectactions-createtransparentvideo", createTransparentVideoClicked);
+  registerClick("clipspeed-createsetclipspeedaction", setClipSpeedClicked);
   registerClick("track-getlockstate", getTrackLockStateClicked);
   registerClick("track-setlockstate", setTrackLockStateClicked);
   registerClick("track-gettargetstate", getTrackTargetStateClicked);
