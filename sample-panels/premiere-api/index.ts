@@ -35,6 +35,7 @@ import {
   addEffects,
   addMultipleEffects,
   addVocalEnhancerEffect,
+  createPreset,
   getComponentInstanceName,
   getEffectsName,
   removeEffects,
@@ -492,6 +493,40 @@ async function getComponentParamInterpolationModeClicked() {
     await getInterpolation(project, sequence);
   } catch (err) {
     log(`Failed to retrieve component interpolation mode: ${err}`, "red");
+  }
+}
+
+async function createEffectPresetFileClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log(`Failed to get project`, "red");
+    return;
+  }
+
+  const sequence = await project.getActiveSequence();
+  if (!sequence) {
+    log(`Failed to get active sequence`, "red");
+    return;
+  }
+
+  log("Please select output directory for the effect preset file");
+  // @ts-expect-error - uxp.storage.localFileSystem is not typed correctly
+  const outputFolder = await uxp.storage.localFileSystem.getFolder();
+  if (!outputFolder?.nativePath) {
+    throw new Error("Selection of output folder failed. Please try again");
+  }
+
+  // @ts-expect-error - UXP's declaration requires `args: string[]` rather than `...args: string[]`
+  const outputPath = path.join(outputFolder.nativePath, "output.prfpset");
+  const success = await createPreset(
+    sequence,
+    outputPath
+  );
+
+  if (success) {
+    log(`Successfully created effect preset file at "${outputPath}"`);
+  } else {
+    log("Failed to create effect preset");
   }
 }
 
@@ -3309,6 +3344,7 @@ window.addEventListener("load", async () => {
   registerClick("component-getinstancename", getComponentInstanceNameClicked);
   registerClick("component-createsetinstancenameaction", setComponentInstanceNameClicked);
   registerClick("componentparam-getinterpolationatkeyframe", getComponentParamInterpolationModeClicked);
+  registerClick("effectpresets-createfile", createEffectPresetFileClicked);
   registerClick("keyframe-set-mogrttext-details", setMogrtTextParamDetailsClicked);
   registerClick("pluginsupport-setsdkeventmessage", setSdkEventMessageClicked);
   registerClick("project-getopenprojects", printOpenProjectDetailsClicked);

@@ -336,3 +336,61 @@ export async function setComponentInstanceName(
 
   return success;
 }
+
+/**
+ * Creates an effect preset file (".prfpset") based on the selected
+ * video clip's "Opacity" effect details.
+ *
+ * The example here simply exports the Opacity effect component for the
+ * selected video clip in the timeline, but the API supports both audio
+ * and video clips, and can include both audio and video components. Any
+ * components must be _in the order_ as they are defined in the track
+ * item's component chain.
+ *
+ * @param sequence - The sequence to get the video clip selection from
+ * @outputPath - The full path to the file to write; the file name must
+ *   include a ".prfpset" extension.
+ * @returns true if the file was successfully created
+ * @since 27.1
+ */
+export async function createPreset(
+  sequence: Sequence,
+  outputPath: string,
+): Promise<boolean> {
+  const selection = await getCurrentVideoClipTrackItemsSelected(sequence);
+  if (selection == null || selection.length != 1) {
+    log("Please select one video clip to create an effect preset", "red");
+    return false;
+  }
+
+  let success = false;
+  try {
+    const [videoClipTrackItem] = selection;
+    const componentChain = await videoClipTrackItem.getComponentChain();
+    const opacity = componentChain.getComponentAtIndex(0);
+
+    // The first effect component found _should_ be the Opacity intrinsic
+    const matchName = await opacity.getMatchName();
+    if (matchName !== "AE.ADBE Opacity") {
+      log(`Warning: Expected Opacity effect, instead got: ${matchName}`, "orange");
+    }
+
+    // @ts-expect-error - ppro.EffectPresets is not typed yet!
+    success = await ppro.EffectPresets.createFile(
+      selection[0],  // AudioClipTrackItem | VideoClipTrackItem
+      [opacity], // components: Component[] | AudioFilterComponent[] | VideoFilterComponent[]
+      {
+        name: "My Opacity Effect",  // Name of the preset as the UI shows,
+                                    // _not_ the file itself
+        description: "A preset based on some opacity settings I like",  // optional
+        // @ts-expect-error - Constants.EffectPresetTimingMode is not typed yet!
+        timingMode: ppro.Constants.EffectPresetTimingMode.SCALE,
+        outputPath,  // Full path like "/path/to/file.prfpset"
+      }
+    );
+  } catch (err) {
+    log(`Failed to write effects preset file: ${err}`, "red");
+  }
+
+  return success;
+}
