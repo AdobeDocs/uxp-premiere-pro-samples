@@ -181,6 +181,7 @@ import {
   changeSelectedTrackItemSpeed,
   checkIsDoneAnalyzingForVideoEffects,
   checkTrackIsLocked,
+  checkTrackIsTargeted,
   closeSequence,
   createSequence,
   createSequenceFromMedia,
@@ -200,6 +201,7 @@ import {
   setSequenceSettings,
   setVideoFrameRate,
   toggleTrackLocked,
+  toggleTrackTargeted,
   trimSelectedItem,
 } from "./src/sequence";
 import {
@@ -826,6 +828,48 @@ async function setClipSpeedClicked() {
     log("Successfully set all selected clips speed to 2x");
   } else {
     log("Failed to set selected clip speed", "red");
+  }
+}
+
+async function getTrackTargetStateClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log("Failed to get project", "red");
+    return;
+  }
+
+  const sequence = await project.getActiveSequence();
+  if (!sequence) {
+    log("Failed to get active sequence", "red");
+    return;
+  }
+
+  try {
+    const isTargeted = await checkTrackIsTargeted(sequence);
+    log(`The sequence's first video track ${isTargeted ? "is" : "is not"} targeted`);
+  } catch (err) {
+    log(`Failed to get target state: ${err}`, "red");
+  }
+}
+
+async function setTrackTargetStateClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log("Failed to get project", "red");
+    return;
+  }
+
+  const sequence = await project.getActiveSequence();
+  if (!sequence) {
+    log("Failed to get active sequence", "red");
+    return;
+  }
+
+  const success = await toggleTrackTargeted(project, sequence);
+  if (success) {
+    log("Successfully toggled the sequence's first video track as targeted");
+  } else {
+    log("Failed to target track", "red");
   }
 }
 
@@ -3496,6 +3540,8 @@ window.addEventListener("load", async () => {
   registerClick("projectactions-createtransparentvideo", createTransparentVideoClicked);
   registerClick("track-getlockstate", getTrackLockStateClicked);
   registerClick("track-setlockstate", setTrackLockStateClicked);
+  registerClick("track-gettargetstate", getTrackTargetStateClicked);
+  registerClick("track-settargetstate", setTrackTargetStateClicked);
   registerClick("sequence-gettrackitems-captiontrackitems", getCaptionTrackDetailsClicked);
   registerClick("sequenceeditor-razor-all-tracks", razorAllTracksClicked);
   registerClick("sequenceeditor-razor-video-tracks", razorVideoTracksClicked);

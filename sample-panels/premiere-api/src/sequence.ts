@@ -762,3 +762,53 @@ export async function changeSelectedTrackItemSpeed(
 
   return success;
 }
+
+/**
+ * Returns whether the first video track in the sequence is targeted.
+ * @param sequence - The sequence to check
+ * @returns true if the track is targeted
+ */
+export async function checkTrackIsTargeted(sequence: Sequence): Promise<boolean> {
+  const count = await sequence.getVideoTrackCount();
+  if (count === 0) {
+    log(`Sequence ${sequence.name} does not have any video tracks.`, "red");
+    return false;
+  }
+
+  const track = await sequence.getVideoTrack(0);
+  // @ts-expect-error - isTargeted is not typed yet
+  return track.isTargeted();
+}
+
+/**
+ * Toggles the first video track's target state in the given sequence.
+ *
+ * while the example here applies to a VideoTrack, AudioTracks and
+ * CaptionTracks can also be targeted as well.
+ *
+ * @param project - The project containing the sequence
+ * @param sequence - The sequence to update
+ * @returns true if the target state was successfully applied
+ */
+export async function toggleTrackTargeted(
+  project: Project,
+  sequence: Sequence,
+): Promise<boolean> {
+  const videoTrack = await sequence.getVideoTrack(0);
+
+  let success = false;
+  try {
+    project.lockedAccess(() => {
+      // @ts-expect-error - createSetTargetedAction, isTargeted are not typed yet!
+      const action = videoTrack.createSetTargetedAction(!videoTrack.isTargeted());
+
+      success = project.executeTransaction((compoundAction) => {
+        compoundAction.addAction(action);
+      }, "Toggle First Video Track Targeted");
+    });
+  } catch (err) {
+    log(`Video Track target change failed: ${err}`, "red");
+  }
+
+  return success;
+}
