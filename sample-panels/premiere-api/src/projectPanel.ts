@@ -13,6 +13,7 @@
  **************************************************************************/
 
 import type {
+  Action,
   ClipProjectItem,
   FolderItem,
   Guid,
@@ -1030,4 +1031,109 @@ export async function printSelectedAudioChannelType(project: Project): Promise<v
   if (count === 0) {
     log("None of the currently selected ProjectItems are clips", "red");
   }
+}
+
+/**
+ * Creates a new adjustment layer ProjectItem and places it in the root bin.
+ *
+ * The ProjectItem will have the default name "Adjustment Layer" matching the
+ * UI workflow for performing the same action.
+ *
+ * @param project - The Project to create the Adjustment Layer in
+ * @returns true if the adjustment layer creation succeeds
+ * @since 27.1
+ */
+export function createAdjustmentLayer(project: Project): boolean {
+  let success = false;
+  try {
+    project.lockedAccess(() => {
+      // @ts-expect-error - ProjectActions is not typed yet!
+      const action: Action = ppro.ProjectActions.createAdjustmentLayerProjectItemAction(
+        project,
+      );
+
+      success = project.executeTransaction((compoundAction) => {
+        compoundAction.addAction(action);
+      }, "Create Adjustment Layer");
+    });
+  } catch (err) {
+    log(`Failed to create an adjustment layer: ${err}`, "red");
+  }
+
+  return success;
+}
+
+/**
+ * Creates a new color matte ProjectItem and places it in the root bin.
+ *
+ * The ProjectItem will have the name "My Color Matte" as configured by the
+ * API's options argument, though by default will be "Color Matte" matching
+ * the UI workflow for performing the same action. The color matte will also
+ * be a random color by setting the `color` argument's red, green, and blue
+ * `Color` channels using {@link Math.random()}.
+ *
+ * @param project - The Project to create the Color Matte in
+ * @returns true if the color matte creation succeeds
+ * @since 27.1
+ */
+export function createColorMatte(project: Project): boolean {
+  let success = false;
+  try {
+    const color = new ppro.Color(
+      Math.random(),
+      Math.random(),
+      Math.random(),
+      1,
+    );
+
+    project.lockedAccess(() => {
+      // @ts-expect-error - ProjectActions is not typed yet!
+      const action: Action = ppro.ProjectActions.createColorMatteProjectItemAction(
+        project,
+        color,
+        null,  // Use frame rate from project settings
+        {
+          name: "My Color Matte",
+        }
+      );
+
+      success = project.executeTransaction((compoundAction) => {
+        compoundAction.addAction(action);
+      }, "Create Color Matte");
+    });
+  } catch (err) {
+    log(`Failed to create a color matte: ${err}`, "red");
+  }
+
+  return success;
+}
+
+/**
+ * Creates a new transparent video ProjectItem and places it in the root bin.
+ *
+ * The ProjectItem will have the default name "Transparent Video" matching the
+ * UI workflow for performing the same action.
+ *
+ * @param project - The Project to create the Transparent Video in
+ * @returns true if the transparent video creation succeeds
+ * @since 27.1
+ */
+export function createTransparentVideo(project: Project): boolean {
+  let success = false;
+  try {
+    project.lockedAccess(() => {
+      // @ts-expect-error - ProjectActions is not typed yet!
+      const action: Action = ppro.ProjectActions.createTransparentVideoProjectItemAction(
+        project,
+      );
+
+      success = project.executeTransaction((compoundAction) => {
+        compoundAction.addAction(action);
+      }, "Create Transparent Video");
+    });
+  } catch (err) {
+    log(`Failed to create a transparent video: ${err}`, "red");
+  }
+
+  return success;
 }
