@@ -178,6 +178,7 @@ import {
 } from "./src/properties";
 import {
   addHandlesToTrackItem,
+  changeSelectedTrackItemSpeed,
   checkIsDoneAnalyzingForVideoEffects,
   checkTrackIsLocked,
   closeSequence,
@@ -804,6 +805,27 @@ async function getCaptionTrackDetailsClicked() {
     await getCaptionTrackDetails(sequence);
   } catch (err) {
     log(`Failed to read caption track item details: ${err}`, "red");
+  }
+}
+
+async function setClipSpeedClicked() {
+  const project = await ppro.Project.getActiveProject();
+  if (!project) {
+    log("Failed to get project", "red");
+    return;
+  }
+
+  const sequence = await project.getActiveSequence();
+  if (!sequence) {
+    log("Failed to get active sequence", "red");
+    return;
+  }
+
+  const success = await changeSelectedTrackItemSpeed(project, sequence);
+  if (success) {
+    log("Successfully set all selected clips speed to 2x");
+  } else {
+    log("Failed to set selected clip speed", "red");
   }
 }
 

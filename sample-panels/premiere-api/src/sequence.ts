@@ -13,6 +13,7 @@
  **************************************************************************/
 
 import type {
+  Action,
   AudioClipTrackItem,
   AudioTrack,
   CaptionTrack,
@@ -675,4 +676,89 @@ export async function getCaptionTrackDetails(
     log(`- End time: ${endTime.seconds}s`);
     log(`- Duration: ${duration.seconds}s`);
   }
+}
+
+/**
+ * Requests 2x speed for selected forward-playing finite clips, calculating a
+ * frame-aligned duration intended to preserve each clip's used source range.
+ * Source availability and timeline constraints can limit the actual result.
+ *
+ * @param project The project containing the clips
+ * @param sequence The sequence containing the selected clips
+ * @returns true if the transaction succeeds, not a guarantee of exact results
+ * @since 27.1
+ */
+export async function changeSelectedTrackItemSpeed(
+  project: Project,
+  sequence: Sequence,
+): Promise<boolean> {
+  let success = false;
+
+  try {
+    const selection = await sequence.getSelection();
+    const items = await selection.getTrackItems();
+    if (items.length === 0) {
+      log("Select at least one forward-playing finite clip.", "red");
+      return false;
+    }
+
+    const settings = await sequence.getSettings();
+    const frameRate = settings.getVideoFrameRate();
+    const targetSpeed = 2;
+    const reverseSpeed = false;
+    const maintainAudioPitch = false;
+    const rippleEdit = false;
+
+    // Calculate each clip's duration independently to retain its used source range at the target speed.
+    const updates = await Promise.all(items.map(async (item) => {
+      const currentSpeed = await item.getSpeed();
+      const currentDuration = await item.getDuration();
+      // @ts-expect-error - isSpeedReversed returns a Promise<boolean> instead of Promise<number>
+      const isReversed: boolean = await item.isSpeedReversed();
+      if (isReversed || !Number.isFinite(currentSpeed) || currentSpeed <= 0) {
+        throw new Error("This example requires forward-playing clips with positive finite speed.");
+      }
+      if (!Number.isFinite(currentDuration.seconds) || currentDuration.seconds <= 0) {
+        throw new Error("This example requires positive finite clip durations.");
+      }
+
+      const duration = currentDuration
+        .multiply(currentSpeed / targetSpeed)
+        .alignToNearestFrame(frameRate);
+      if (!Number.isFinite(duration.seconds) || duration.seconds <= 0) {
+        throw new Error("The requested duration must be at least one sequence frame.");
+      }
+      return { duration, item };
+    }));
+
+    project.lockedAccess(() => {
+      success = project.executeTransaction((compoundAction) => {
+        for (const { duration, item } of updates) {
+          // @ts-expect-error - createWithTrackItems is not typed yet.
+          const trackItemSelection = ppro.TrackItemSelection.createWithTrackItems([item]);
+
+          // @ts-expect-error - ClipSpeedOptions is not typed yet.
+          const options = new ppro.ClipSpeedOptions()
+            .setSpeed(targetSpeed)
+            .setDuration(duration)
+            .setReverseSpeed(reverseSpeed)
+            .setMaintainAudioPitch(maintainAudioPitch)
+            .setRippleEdit(rippleEdit);
+
+          // @ts-expect-error - ClipSpeed is not typed yet.
+          const action: Action = ppro.ClipSpeed.createSetClipSpeedAction(
+            trackItemSelection,
+            options,
+          );
+          if (!compoundAction.addAction(action)) {
+            throw new Error("Could not add the clip speed action to the transaction.");
+          }
+        }
+      }, "Set selection to 2x speed");
+    });
+  } catch (err) {
+    log(`Error changing clip speed: ${err}`, "red");
+  }
+
+  return success;
 }
