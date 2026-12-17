@@ -36,16 +36,12 @@ export async function setSDKEventMessage(message: string): Promise<boolean> {
     // Constants setup within the function to avoid any plugin loading issues
     // for Premiere versions which don't have the `PluginSupport` class.
     const EVENT_TYPES = [
-      // @ts-expect-error - PluginSupport is not typed yet!
       ppro.PluginSupport.EVENT_TYPE_ERROR,
-      // @ts-expect-error - PluginSupport is not typed yet!
       ppro.PluginSupport.EVENT_TYPE_INFORMATION,
-      // @ts-expect-error - PluginSupport is not typed yet!
       ppro.PluginSupport.EVENT_TYPE_WARNING,
     ];
     const eventType = EVENT_TYPES[(count++) % EVENT_TYPES.length];
 
-    // @ts-expect-error - PluginSupport is not typed yet!
     return ppro.PluginSupport.setSDKEventMessage(message, eventType);
   } catch (err) {
     log(`Failed to add message to Events panel: ${err}`, "red");

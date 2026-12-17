@@ -858,7 +858,6 @@ export async function checkIfSelectedProjectItemsAreStills(project: Project): Pr
         continue;
       }
 
-      // @ts-expect-error - ClipProjectItem.isStill is not typed yet!
       const result = clipProjectItem.isStill() ? "is" : "is not";
       log(`${clipProjectItem.name} ${result} a still`);
     }
@@ -904,7 +903,6 @@ export async function detachProxiesFromClipProjectItems(project: Project): Promi
     project.lockedAccess(() => {
       success = project.executeTransaction((compoundAction) => {
         for (const clipProjectItem of clipProjectItems) {
-          // @ts-expect-error - createDetachProxyAction is not typed yet!
           compoundAction.addAction(clipProjectItem.createDetachProxyAction());
         }
       }, "Detach selected proxies");
@@ -937,7 +935,6 @@ export async function printSelectedVideoFrameRect(project: Project): Promise<voi
       continue;
     }
 
-    // @ts-expect-error - getVideoFrameRect is not typed yet!
     const frameRect: RectF | null = clipProjectItem.getVideoFrameRect();
     if (frameRect) {
       log(`${clipProjectItem.name} has a frame rect of ${frameRect.width}x${frameRect.height}`);
@@ -972,7 +969,6 @@ export async function printSelectedAudioChannelCount(project: Project): Promise<
       continue;
     }
 
-    // @ts-expect-error - getAudioChannelCount is not typed yet!
     const channelCount: number | null = clipProjectItem.getAudioChannelCount();
     if (channelCount != null) {
       log(`${clipProjectItem.name} has an audio channel count of ${channelCount}`);
@@ -1005,9 +1001,7 @@ export async function printSelectedAudioChannelType(project: Project): Promise<v
     [ppro.Constants.AudioChannelType.MULTI]: "Multi Channel",
     [ppro.Constants.AudioChannelType.STEREO]: "Stereo",
     [ppro.Constants.AudioChannelType.SURROUND_51]: "5.1 Surround",
-    // @ts-expect-error - Constant not typed yet!
     [ppro.Constants.AudioChannelType.FOUR_CHANNEL]: "Four Channel",
-    // @ts-expect-error - Constant not typed yet!
     [ppro.Constants.AudioChannelType.EIGHT_CHANNEL]: "Eight Channel",
   } as const;
 
@@ -1047,7 +1041,6 @@ export function createAdjustmentLayer(project: Project): boolean {
   let success = false;
   try {
     project.lockedAccess(() => {
-      // @ts-expect-error - ProjectActions is not typed yet!
       const action: Action = ppro.ProjectActions.createAdjustmentLayerProjectItemAction(
         project,
       );
@@ -1087,10 +1080,10 @@ export function createColorMatte(project: Project): boolean {
     );
 
     project.lockedAccess(() => {
-      // @ts-expect-error - ProjectActions is not typed yet!
       const action: Action = ppro.ProjectActions.createColorMatteProjectItemAction(
         project,
         color,
+        // @ts-expect-error Need to pass null instead of undefined for optional FrameRate
         null,  // Use frame rate from project settings
         {
           name: "My Color Matte",
@@ -1122,7 +1115,6 @@ export function createTransparentVideo(project: Project): boolean {
   let success = false;
   try {
     project.lockedAccess(() => {
-      // @ts-expect-error - ProjectActions is not typed yet!
       const action: Action = ppro.ProjectActions.createTransparentVideoProjectItemAction(
         project,
       );

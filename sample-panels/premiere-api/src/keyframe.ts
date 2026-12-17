@@ -16,7 +16,6 @@ import type {
   Color,
   Component,
   ComponentParam,
-  Constants,
   Keyframe,
   MogrtComment,
   MogrtText,
@@ -290,8 +289,7 @@ export async function getInterpolation(_project: Project, sequence: Sequence) {
     // Just print the interpolation mode for the first time
     const [time] = param.getKeyframeListAsTickTimes();
 
-    // @ts-expect-error - getInterpolationAtKeyframe is not typed!
-    const interpolationMode: Constants.InterpolationMode = param.getInterpolationAtKeyframe(time);
+    const interpolationMode = param.getInterpolationAtKeyframe(time);
 
     log(`ComponentParam "${param.displayName}" has interpolation mode "${INTERPOLATION_MODE_MAP[interpolationMode]}" at time ${time.seconds} seconds`);
   }
@@ -433,7 +431,6 @@ export async function setMogrtTextParamDetails(
   }
 
   const displayName = await component.getDisplayName();
-  // @ts-expect-error - getInstanceName is not yet typed
   const instanceName = await component.getInstanceName();
   if (instanceName) {
     log(`Updating component "${displayName} (${instanceName})" parameter "${param.displayName}"...`);

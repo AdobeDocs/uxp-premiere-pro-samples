@@ -24,7 +24,6 @@ import type {
   ProjectItem,
   Sequence,
   SequenceSettings,
-  TickTime,
   VideoClipTrackItem,
   VideoTrack,
 } from "@adobe/premierepro";
@@ -586,7 +585,6 @@ export async function checkTrackIsLocked(
   }
 
   const track = await sequence.getVideoTrack(0);
-  // @ts-expect-error - locked property is not typed yet
   return track.locked;
 }
 
@@ -619,7 +617,6 @@ export async function toggleTrackLocked(
     const track = await sequence.getVideoTrack(0);
 
     project.lockedAccess(() => {
-      // @ts-expect-error - locked, createSetLockedAction not typed yet
       const action = track.createSetLockedAction(!track.locked);
 
       success = project.executeTransaction((compoundAction) => {
@@ -648,18 +645,10 @@ export async function getCaptionTrackDetails(
     return;
   }
 
-  // Manually typing the new return type for CaptionTrack track items
-  // until it's present in @adobe/premierepro TypeScript declarations
-  interface CaptionDataClipTrackItem {
-    getStartTime(): Promise<TickTime>;
-    getEndTime(): Promise<TickTime>;
-    getDuration(): Promise<TickTime>;
-  }
-
   const index = 0;
   const track = await sequence.getCaptionTrack(index);
 
-  const trackItems: CaptionDataClipTrackItem[] = track.getTrackItems(
+  const trackItems = track.getTrackItems(
     ppro.Constants.TrackItemType.CLIP,
     false,
   );
@@ -667,9 +656,9 @@ export async function getCaptionTrackDetails(
 
   if (trackItems.length > 0) {
     const [trackItem] = trackItems;
-    const startTime = await trackItem.getStartTime();
-    const endTime = await trackItem.getEndTime();
-    const duration = await trackItem.getDuration();
+    const startTime = await trackItem!.getStartTime();
+    const endTime = await trackItem!.getEndTime();
+    const duration = await trackItem!.getDuration();
 
     log("Details of the first found track item:");
     log(`- Start time: ${startTime.seconds}s`);
@@ -713,8 +702,7 @@ export async function changeSelectedTrackItemSpeed(
     const updates = await Promise.all(items.map(async (item) => {
       const currentSpeed = await item.getSpeed();
       const currentDuration = await item.getDuration();
-      // @ts-expect-error - isSpeedReversed returns a Promise<boolean> instead of Promise<number>
-      const isReversed: boolean = await item.isSpeedReversed();
+      const isReversed = await item.isSpeedReversed();
       if (isReversed || !Number.isFinite(currentSpeed) || currentSpeed <= 0) {
         throw new Error("This example requires forward-playing clips with positive finite speed.");
       }
@@ -734,10 +722,8 @@ export async function changeSelectedTrackItemSpeed(
     project.lockedAccess(() => {
       success = project.executeTransaction((compoundAction) => {
         for (const { duration, item } of updates) {
-          // @ts-expect-error - createWithTrackItems is not typed yet.
           const trackItemSelection = ppro.TrackItemSelection.createWithTrackItems([item]);
 
-          // @ts-expect-error - ClipSpeedOptions is not typed yet.
           const options = new ppro.ClipSpeedOptions()
             .setSpeed(targetSpeed)
             .setDuration(duration)
@@ -745,7 +731,6 @@ export async function changeSelectedTrackItemSpeed(
             .setMaintainAudioPitch(maintainAudioPitch)
             .setRippleEdit(rippleEdit);
 
-          // @ts-expect-error - ClipSpeed is not typed yet.
           const action: Action = ppro.ClipSpeed.createSetClipSpeedAction(
             trackItemSelection,
             options,
@@ -776,7 +761,6 @@ export async function checkTrackIsTargeted(sequence: Sequence): Promise<boolean>
   }
 
   const track = await sequence.getVideoTrack(0);
-  // @ts-expect-error - isTargeted is not typed yet
   return track.isTargeted();
 }
 
@@ -799,7 +783,6 @@ export async function toggleTrackTargeted(
   let success = false;
   try {
     project.lockedAccess(() => {
-      // @ts-expect-error - createSetTargetedAction, isTargeted are not typed yet!
       const action = videoTrack.createSetTargetedAction(!videoTrack.isTargeted());
 
       success = project.executeTransaction((compoundAction) => {

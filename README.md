@@ -58,7 +58,7 @@ The values below are sourced directly from each sample's `manifest.json` and `pa
 
 | Sample                    | Min Premiere |  `@adobe/premierepro` | Manifest |
 | :------------------------ | :----------: | --------------------: | :------: |
-| `premiere-api`            | `25.1.0`     | `^27.0.0`             | `v5`     |
+| `premiere-api`            | `25.1.0`     | `^27.1.0-beta.68`     | `v5`     |
 | `metadata-handler`        | `25.2.0`     | `^27.0.0`             | `v5`     |
 | `oauth-workflow-sample`   | `25.2.0`     | -                     | `v5`     |
 

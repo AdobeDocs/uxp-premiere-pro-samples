@@ -14,6 +14,7 @@
 
 import type {
   premierepro,
+  Constants,
   Project,
   ProjectItem,
   Sequence,
@@ -139,15 +140,6 @@ export async function startBatchEncode(): Promise<boolean> {
 }
 
 /**
- * Declared inline for now until its added in @adobe/premierepro types
- */
-export enum ExportArea {
-  IN_TO_OUT,
-  FULL,
-  WORK_AREA,
-}
-
-/**
  *
  * @param sequence
  * @param exportArea
@@ -156,14 +148,13 @@ export enum ExportArea {
  */
 export async function exportSequenceWithArea(
   sequence: Sequence,
-  exportArea: ExportArea,
+  exportArea: Constants.ExportArea,
   outputFile: string,
   presetFile: string,
 ): Promise<boolean> {
   try {
     const manager = ppro.EncoderManager.getManager();
 
-    // @ts-expect-error - exportSequenceWithArea is not typed yet
     return manager.exportSequenceWithArea(
       sequence,
       ppro.Constants.ExportType.IMMEDIATELY, // exportType
