@@ -262,7 +262,6 @@ export async function razorAllTracksAtSelection(project: Project): Promise<boole
       const actions: Action[] = [];
       for (let i = 0; i < videoTrackCount; i++) {
         actions.push(
-          // @ts-expect-error - not typed yet!
           editor.createRazorTrackAction(
             ppro.Constants.MediaType.VIDEO,
             i,
@@ -274,7 +273,6 @@ export async function razorAllTracksAtSelection(project: Project): Promise<boole
       }
       for (let i = 0; i < audioTrackCount; i++) {
         actions.push(
-          // @ts-expect-error - not typed yet!
           editor.createRazorTrackAction(
             ppro.Constants.MediaType.AUDIO,
             i,
@@ -322,7 +320,6 @@ export async function razorVideoTracksAtSelection(project: Project): Promise<boo
   let success = false;
   try {
     project.lockedAccess(() => {
-      // @ts-expect-error - not typed yet!
       const action = editor.createRazorAllTracksAction(
         ppro.Constants.MediaType.VIDEO,
         razorPosition,
