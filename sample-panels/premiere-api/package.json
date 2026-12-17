@@ -9,8 +9,8 @@
   },
   "devDependencies": {
     "@adobe/cc-ext-uxp-types": "^7.3.1",
-    "@adobe/eslint-plugin-premierepro": "^27.0.0",
-    "@adobe/premierepro": "^27.0.0",
+    "@adobe/eslint-plugin-premierepro": "^27.1.0-beta.68",
+    "@adobe/premierepro": "^27.1.0-beta.68",
     "@eslint/js": "^9.39.4",
     "@types/node": "^22.10.2",
     "concurrently": "^9.2.1",
