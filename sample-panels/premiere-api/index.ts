@@ -44,7 +44,6 @@ import {
 import {
   encodeFile,
   encodeFirstSelectedProjectItem,
-  ExportArea,
   exportSequenceWithArea,
   launchEncoder,
   startBatchEncode,
@@ -559,7 +558,7 @@ async function exportSequenceWithAreaClicked() {
     return;
   }
   const exportArea = Number.parseInt(selected);
-  if (![ExportArea.FULL, ExportArea.IN_TO_OUT, ExportArea.WORK_AREA].includes(exportArea)) {
+  if (![ppro.Constants?.ExportArea?.FULL, ppro.Constants?.ExportArea?.IN_TO_OUT, ppro.Constants?.ExportArea?.WORK_AREA].includes(exportArea)) {
     log("The specified work area is not a valid option", "red");
     return;
   }

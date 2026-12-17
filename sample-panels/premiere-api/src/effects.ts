@@ -288,7 +288,6 @@ export async function getComponentInstanceName(
     for (let i = 0; i < initialComponentCount; i += 1) {
       const component = videoComponentChain.getComponentAtIndex(i);
       const displayName = await component.getDisplayName();
-      // @ts-expect-error - Component.getInstanceName() is not typed yet!
       const instanceName = await component.getInstanceName();
 
       log(`${displayName} (${instanceName})`);
@@ -325,7 +324,6 @@ export async function setComponentInstanceName(
 
     project.lockedAccess(() => {
       const component = videoComponentChain.getComponentAtIndex(0);
-      // @ts-expect-error - Component.createSetInstanceNameAction() is not typed yet!
       const action = component.createSetInstanceNameAction(name);
 
       success = project.executeTransaction((compoundAction) => {
@@ -377,7 +375,6 @@ export async function createPreset(
       log(`Warning: Expected Opacity effect, instead got: ${matchName}`, "orange");
     }
 
-    // @ts-expect-error - ppro.EffectPresets is not typed yet!
     success = await ppro.EffectPresets.createFile(
       selection[0],  // AudioClipTrackItem | VideoClipTrackItem
       [opacity], // components: Component[] | AudioFilterComponent[] | VideoFilterComponent[]
@@ -385,7 +382,6 @@ export async function createPreset(
         name: "My Opacity Effect",  // Name of the preset as the UI shows,
                                     // _not_ the file itself
         description: "A preset based on some opacity settings I like",  // optional
-        // @ts-expect-error - Constants.EffectPresetTimingMode is not typed yet!
         timingMode: ppro.Constants.EffectPresetTimingMode.SCALE,
         outputPath,  // Full path like "/path/to/file.prfpset"
       }

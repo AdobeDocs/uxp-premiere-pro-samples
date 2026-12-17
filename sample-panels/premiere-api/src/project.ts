@@ -46,7 +46,6 @@ export async function openProject(): Promise<Project | null> {
   // Check if this method exists before accessing to prevent errors in earlier
   // versions of Premiere. showResolveFontsDialog defaults to false.
   if ("setShowResolveFontsDialog" in openOptions) {
-    // @ts-expect-error - setShowResolveFontsDialog is not typed yet!
     openOptions = openOptions.setShowResolveFontsDialog(false);
   }
 
@@ -204,7 +203,6 @@ export async function isProjectFile(projectPath: string): Promise<boolean> {
  * Prints a count of the current open projects and their names.
  */
 export function printOpenProjectDetails(): void {
-  // @ts-expect-error - getOpenProjects is not typed yet!
   const projects = ppro.Project.getOpenProjects();
   log(`There are currently ${projects.length} project(s) open`);
 

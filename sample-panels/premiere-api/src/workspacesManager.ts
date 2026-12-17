@@ -65,7 +65,6 @@ export async function setupWorkspaces() {
  * @returns
  */
 export async function getAvailableWorkspaceNames(): Promise<string[]> {
-  // @ts-expect-error - WorkspacesManager is not typed yet
   const manager = ppro.WorkspacesManager?.getManager();
   return manager ? await manager.getWorkspaceIDs() : [];
 }
@@ -85,7 +84,6 @@ export async function getAvailableWorkspaceNames(): Promise<string[]> {
  * @see https://developer.adobe.com/uxp/uxp-api/reference-js/modules/uxp/plugin-manager/plugin#showpanelpanelid
  */
 export function setWorkspace(workspaceName: string): Promise<boolean> {
-  // @ts-expect-error - WorkspacesManager is not typed yet
   const manager = ppro.WorkspacesManager.getManager();
 
   try {

@@ -129,7 +129,6 @@ function onTrackLockChanged(
   event?: object
 ) {
   const e = event as TrackLockChangedEvent;
-  // @ts-expect-error - locked property is not typed yet
   console.log(`Track lock changed for track (is locked: ${this.locked})`, this, e);
 }
 
@@ -219,29 +218,28 @@ async function onSequenceActivated(this: Application, event?: object) {
 
     // Avoid errors when accessing Constants.CaptionTrackEvent on older
     // Premiere versions before these constants were added in 27.1.
-    // @ts-expect-error - Constants.CaptionTrackEvent is not typed yet!
     if (ppro.Constants.CaptionTrackEvent != null) {
       const captionTrackCount = await sequence.getCaptionTrackCount();
       for (let i = 0; i < captionTrackCount; i++) {
         const captionTrack = await sequence.getCaptionTrack(i);
 
         ppro.EventManager.addEventListener(
-          captionTrack,
           // @ts-expect-error - EventManager typing is incomplete for CaptionTrack
+          captionTrack,
           ppro.Constants.CaptionTrackEvent.INFO_CHANGED,
           onTrackInfoChanged
         );
 
         ppro.EventManager.addEventListener(
-          captionTrack,
           // @ts-expect-error - EventManager typing is incomplete for CaptionTrack
+          captionTrack,
           ppro.Constants.CaptionTrackEvent.LOCK_CHANGED,
           onTrackLockChanged
         );
 
         ppro.EventManager.addEventListener(
-          captionTrack,
           // @ts-expect-error - EventManager typing is incomplete for CaptionTrack
+          captionTrack,
           ppro.Constants.CaptionTrackEvent.TRACK_CHANGED,
           onTrackChanged
         );
@@ -732,7 +730,6 @@ export async function addProjSeqListeners() {
     onSnapKeyframe
   );
   ppro.EventManager.addGlobalEventListener(
-    // @ts-expect-error - This constant is not typed yet!
     ppro.Constants.SnapEvent.PLAYHEAD_MARKER,
     onSnapPlayheadToMarker
   );
@@ -755,11 +752,9 @@ export async function addProjSeqListeners() {
 
   // Guard to prevent the plugin from failing to load if the constant isn't
   // present in the current build of Premiere.
-  // @ts-expect-error - This constant is not typed yet!
   if (ppro.Constants.WorkspaceEvent?.CHANGED) {
     // add workspace changed event listeners
     ppro.EventManager.addGlobalEventListener(
-      // @ts-expect-error - This constant is not typed yet!
       ppro.Constants.WorkspaceEvent.CHANGED,
       onWorkspaceChanged,
     );
